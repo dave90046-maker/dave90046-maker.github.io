@@ -227,6 +227,12 @@ function sanitizeFilenameSegment(name) {
   return name.trim().replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '-');
 }
 
+function companyFilenameSegment(input) {
+  let s = input.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+  s = s.split(/[/?#]/)[0];
+  return sanitizeFilenameSegment(s) || 'company';
+}
+
 function downloadRtf(filename, content) {
   const blob = new Blob([content], { type: 'application/rtf' });
   const url = URL.createObjectURL(blob);
@@ -299,7 +305,7 @@ if (icpForm) {
 
   exportBtn.addEventListener('click', () => {
     if (!lastBrief) return;
-    const filename = `${sanitizeFilenameSegment(lastCompany)}-research-brief.rtf`;
+    const filename = `${companyFilenameSegment(lastCompany)}-research-brief.rtf`;
     downloadRtf(filename, buildBriefRtf(lastBrief, lastCompany));
   });
 }
